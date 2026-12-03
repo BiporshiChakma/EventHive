@@ -1,3 +1,8 @@
+
+      import { createRequire } from 'module';
+      const require = createRequire(import.meta.url);
+    
+
 // src/server.ts
 import dotenv2 from "dotenv";
 
@@ -1242,3 +1247,4 @@ var PORT = process.env.PORT || 5e3;
 app_default.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+//# sourceMappingURL=server.js.map

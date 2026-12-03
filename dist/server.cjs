@@ -27,10 +27,13 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 
 // src/server.ts
-var import_dotenv2 = __toESM(require("dotenv"), 1);
+var import_config = require("dotenv/config");
 
 // src/app.ts
 var import_express4 = __toESM(require("express"), 1);
+
+// src/modules/auth/auth.route.ts
+var import_express = require("express");
 
 // src/config/db.ts
 var import_pg = require("pg");
@@ -53,65 +56,6 @@ var env_default = config;
 var pool = new import_pg.Pool({
   connectionString: env_default.connection_string
 });
-var initDB = async () => {
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS users (
-        id SERIAL PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        email VARCHAR(255) UNIQUE NOT NULL,
-        password VARCHAR(255) NOT NULL,
-        role VARCHAR(20) NOT NULL DEFAULT 'attendee'
-          CHECK (role IN ('attendee', 'organizer')),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS events (
-        id SERIAL PRIMARY KEY,
-        title VARCHAR(255) NOT NULL,
-        description TEXT NOT NULL,
-        category VARCHAR(100) NOT NULL,
-        date TIMESTAMPTZ NOT NULL,
-        location TEXT NOT NULL,
-        total_seats INTEGER NOT NULL CHECK (total_seats > 0),
-        available_seats INTEGER NOT NULL,
-        price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
-        organizer_id INTEGER NOT NULL REFERENCES users(id),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-        CONSTRAINT valid_available_seats
-          CHECK (
-            available_seats >= 0
-            AND available_seats <= total_seats
-          )
-      );
-    `);
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS bookings (
-        id SERIAL PRIMARY KEY,
-        event_id INTEGER NOT NULL
-          REFERENCES events(id) ON DELETE CASCADE,
-        attendee_id INTEGER NOT NULL REFERENCES users(id),
-        tickets_booked INTEGER NOT NULL CHECK (tickets_booked > 0),
-        total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
-        status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
-          CHECK (status IN ('confirmed', 'cancelled')),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
-    console.log("Database connected successfully!");
-  } catch (error) {
-    console.error("Database initialization failed:", error);
-    throw error;
-  }
-};
-
-// src/modules/auth/auth.route.ts
-var import_express = require("express");
 
 // src/modules/auth/auth.service.ts
 var import_jsonwebtoken = __toESM(require("jsonwebtoken"), 1);
@@ -1252,7 +1196,6 @@ var bookingRouter = router3;
 // src/app.ts
 var app = (0, import_express4.default)();
 app.use(import_express4.default.json());
-initDB();
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -1265,7 +1208,6 @@ app.use("/api/v1/bookings", bookingRouter);
 var app_default = app;
 
 // src/server.ts
-import_dotenv2.default.config();
 var PORT = process.env.PORT || 5e3;
 app_default.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

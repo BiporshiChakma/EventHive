@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsup",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "build": "tsup src/server.ts --format esm --dts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -19,6 +19,8 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/pg": "^8.23.1",
-    "tsx": "^4.23.15"
+    "tsup": "^8.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

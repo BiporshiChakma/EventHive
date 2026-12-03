@@ -6,6 +6,10 @@ import config from "../../config/env.js";
 
 
 const signup = async (payload: SignupData) => {
+  const dbUrl = new URL(process.env.DATABASE_URL!);
+
+console.log("Database host:", dbUrl.hostname);
+console.log("Database name:", dbUrl.pathname);
   const { name, email, password, role } = payload;
 
 

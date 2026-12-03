@@ -8,17 +8,7 @@ import { bookingRouter } from "./modules/booking/booking.router.js";
 const app = express();
 app.use(express.json());
 
-let dbReady: Promise<void> | null = null;
-app.use(async (req, res, next) => {
-  try {
-    dbReady ??= initDB();
-    await dbReady;
-    next();
-  } catch (err) {
-    dbReady = null; // retry on next request
-    next(err);
-  }
-});
+initDB();
 
 app.get("/", (req, res) => {
   res.status(200).json({ success: true, message: "EventHive API is running" });

@@ -1,6 +1,7 @@
 
 import type { Request, Response } from "express";
 import { eventService } from "./event.service.js";
+import { sendResponse } from "../../utlis/sendResponse.js";
 
 
 
@@ -29,10 +30,14 @@ const createEventController = async (
       total_seats === undefined ||
       price === undefined
     ) {
-      return res.status(400).json({
+  
+      return sendResponse(res, {
+        statusCode: 400,
         success: false,
         message: "All fields are required",
+      
       });
+      
     }
 
 
@@ -53,20 +58,26 @@ const createEventController = async (
       !Number.isFinite(price) ||
       price < 0
     ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid event information",
-      });
+     
+      return sendResponse(res, {
+  statusCode: 400,
+  success: false,
+  message: "Invalid event information",
+
+});
     }
 
   
     const organizerId = req.User?.id;
 
     if (!organizerId) {
-      return res.status(401).json({
-        success: false,
-        message: "Unauthorized access",
-      });
+     
+      return sendResponse(res, {
+  statusCode: 401,
+  success: false,
+  message: "Unauthorized access",
+
+});
     }
 
 
@@ -83,19 +94,22 @@ const createEventController = async (
       organizerId
     );
 
-    return res.status(201).json({
-      success: true,
-      message: "Event created successfully",
-      data: event,
-    });
+    return sendResponse(res, {
+  statusCode: 201,
+  success: true,
+  message: "Event created successfully",
+  data: event
+
+});
 
   } catch (error) {
-    console.error("Create event error:", error);
+    
 
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    return sendResponse(res, {
+  statusCode: 500,
+  success: false,
+  message: "Internal server error"
+});
   }
 };
 
@@ -105,19 +119,25 @@ const getAllEvents = async (req: Request, res: Response) => {
 
     const events = await eventService.getAllEventsFromDB(search);
 
-    return res.status(200).json({
-      success: true,
-      message: "Events retrieved successfully",
-      data: events,
-    });
+
+    return sendResponse(res, {
+  statusCode: 200,
+  success: true,
+  message: "Events retrieved successfully",
+  data: events
+
+});
 
   } catch (error) {
-    console.error("Get All Events Error:", error);
+   
 
-    return res.status(500).json({
-      success: false,
-      message: "Failed to retrieve events",
-    });
+    
+    return sendResponse(res, {
+  statusCode: 500,
+  success: false,
+  message: "Failed to retrieve events",
+
+});
   }
 };
 
@@ -128,34 +148,45 @@ const getSingleEvent = async (req: Request, res: Response) => {
 
     // Validate ID
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid event ID",
-      });
+      
+      return sendResponse(res, {
+  statusCode: 400,
+  success: false,
+  message: "Invalid event Id",
+
+});
     }
 
     const event = await eventService.getSingleEventFromDB(id);
 
-    // Check event existence
+
     if (!event) {
-      return res.status(404).json({
-        success: false,
-        message: "Event not found",
-      });
+    
+      return sendResponse(res, {
+  statusCode: 404,
+  success: false,
+  message: "Event not found",
+
+});
     }
 
-    return res.status(200).json({
-      success: true,
-      message: "Event retrieved successfully",
-      data: event,
-    });
-  } catch (error) {
-    console.error(error);
+    
+    return sendResponse(res, {
+  statusCode: 200,
+  success: true,
+  message: "Event retrieved successfully",
+  data: event
 
-    return res.status(500).json({
-      success: false,
-      message: "Failed to retrieve event",
-    });
+});
+  } catch (error) {
+   
+    
+    return sendResponse(res, {
+  statusCode: 500,
+  success: false,
+  message: "Failed to retrieve event",
+
+});
   }
 };
 
@@ -164,15 +195,18 @@ const updateEvent = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     const organizerId = req.User?.id;
 
-    // 1. Validate event ID
+ 
     if (!Number.isInteger(id) || id <= 0) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid event ID",
-      });
+   
+      return sendResponse(res, {
+  statusCode: 400,
+  success: false,
+  message: "Invalid event Id",
+
+});
     }
 
-    // 2. Validate request body
+   
     const {
       title,
       description,
@@ -195,7 +229,6 @@ const updateEvent = async (req: Request, res: Response) => {
       "price",
     ];
 
-    // Reject empty body
     if (!req.body || Object.keys(req.body).length === 0) {
       return res.status(400).json({
         success: false,
@@ -203,7 +236,7 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // Reject unsupported fields
+   
     const invalidFields = Object.keys(req.body).filter(
       (field) => !allowedFields.includes(field)
     );
@@ -215,7 +248,6 @@ const updateEvent = async (req: Request, res: Response) => {
       });
     }
 
-    // 3. Validate individual fields
     if (title !== undefined) {
       if (typeof title !== "string" || !title.trim()) {
         return res.status(400).json({
@@ -378,26 +410,32 @@ const deleteEvent = async (req: Request, res: Response) => {
 
   
     if (result.status === "has_confirmed_bookings") {
-      return res.status(400).json({
-        success: false,
-        message: "Cannot delete event because it has confirmed bookings",
-      });
+ 
+      return sendResponse(res, {
+  statusCode: 400,
+  success: false,
+  message: "Cannot delete event because it has confirmed bookings",
+
+});
     }
 
-   
-    return res.status(200).json({
-      success: true,
-      message: "Event deleted successfully",
-      data: null,
-    });
+    return sendResponse(res, {
+  statusCode: 200,
+  success: true,
+  message: "Event deleted successfully",
+
+});
 
   } catch (error) {
     console.error("Delete Event Error:", error);
 
-    return res.status(500).json({
-      success: false,
-      message: "Failed to delete event",
-    });
+  
+    return sendResponse(res, {
+  statusCode: 500,
+  success: false,
+  message: "Failed to delete  event",
+
+});
   }
 };
 

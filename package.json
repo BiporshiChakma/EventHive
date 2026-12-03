@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "start": "node dist/server.js",
-  
-     "build": "tsup src/server.ts --format esm"
+  "start": "node dist/server.js",
+    "dev": "tsx watch ./src/server.ts",
+    "build": "tsup"
+
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
-    "build": "tsup src/server.ts --format esm --dts"
+  
+     "build": "tsup src/server.ts --format esm"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

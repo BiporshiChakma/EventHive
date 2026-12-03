@@ -1,25 +1,8 @@
 import { pool } from "../../config/db.js";
+import { CreateEventInput, EventUpdateData } from "./event.interface.js";
 
 
-type EventUpdateData = {
-  title?: string;
-  description?: string;
-  category?: string;
-  date?: string;
-  location?: string;
-  total_seats?: number;
-  price?: number;
-};
 
-interface CreateEventInput {
-  title: string;
-  description: string;
-  category: string;
-  date: string;
-  location: string;
-  total_seats: number;
-  price: number;
-}
 
 const createEvent = async (
   payload: CreateEventInput,

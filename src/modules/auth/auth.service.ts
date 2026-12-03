@@ -1,22 +1,14 @@
 import { pool } from "../../config/db.js";
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import bcrypt from 'bcryptjs';
-interface SignupData {
-  name: string;
-  email: string;
-  password: string;
-  role: "attendee" | "organizer";
-}
+import { LoginInput, SignupData } from "./auth.interface.js";
+import config from "../../config/env.js";
 
-interface LoginInput {
-  email: string;
-  password: string;
-}
 
 const signup = async (payload: SignupData) => {
   const { name, email, password, role } = payload;
 
-  // Check existing email
+
   const existingUser = await pool.query(
     "SELECT id FROM users WHERE email = $1",
     [email]
@@ -81,7 +73,9 @@ const loginUser = async ({ email, password }: LoginInput) => {
       role: user.role,
     },
     secret,
-    { expiresIn: "1d" }
+    {
+      expiresIn: config.jwt_expires as SignOptions["expiresIn"]
+    }
   );
 
 

@@ -1,11 +1,8 @@
 
 import { pool } from "../../config/db.js";
+import { BookingData } from "./booking.interface.js";
 
-type BookingData = {
-  event_id: number;
-  attendee_id: number;
-  tickets_booked: number;
-};
+
 
 const bookEventTickets = async (data: BookingData) => {
   const { event_id, attendee_id, tickets_booked } = data;

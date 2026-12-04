@@ -315,14 +315,6 @@ Content-Type: application/json
 
 **Access:** Public.
 
-**Optional Query Parameter:**
-
-```http
-GET /api/v1/events?search=TypeScript
-```
-
-Search matches the event title or description using case-insensitive partial matching.
-
 **Success Response:** `200 OK`
 
 ```json
@@ -367,7 +359,7 @@ If no events are found, return an empty array:
 **Example:**
 
 ```http
-GET /api/v1/events/1
+GET https://event-hive-ghjc.vercel.app/api/v1/events/1
 ```
 
 **Success Response:** `200 OK`

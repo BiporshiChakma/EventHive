@@ -83,7 +83,7 @@ const bookEventTickets = async (req: Request, res: Response) => {
        return sendResponse(res, {
   statusCode: 201,
   success: true,
-  message: "Bookings retrieved successfullly",
+  message: "Tickets booked successfullly",
   data: result.booking
 
 });
@@ -119,10 +119,7 @@ const cancelBooking = async (req: Request, res: Response) => {
     const bookingId = Number(req.params.id);
 
     if (!Number.isInteger(bookingId) || bookingId <= 0) {
-      // return res.status(400).json({
-      //   success: false,
-      //   message: "Valid booking ID is required",
-      // });
+   
          return sendResponse(res, {
   statusCode: 400,
   success: false,

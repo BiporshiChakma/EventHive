@@ -13,17 +13,25 @@ const auth = (...roles: Role[]) => {
   
       const authHeader = req.headers.authorization;
 
-      if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({
-          success: false,
-          message: "Unauthorized access!",
-        });
-      }
+     if (!authHeader) {
+  return res.status(401).json({
+    success: false,
+    message: "Unauthorized access!",
+  });
+}
 
-    
-      const token = authHeader.split(" ")[1];
+const token = authHeader.startsWith("Bearer ")
+  ? authHeader.split(" ")[1]
+  : authHeader;
 
-      
+if (!token) {
+  return res.status(401).json({
+    success: false,
+    message: "Unauthorized access!",
+  });
+}
+
+        
       const decoded = jwt.verify(
         token,
         config.jwt_secret as string

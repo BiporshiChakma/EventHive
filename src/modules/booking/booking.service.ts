@@ -4,6 +4,107 @@ import { BookingData } from "./booking.interface.js";
 
 
 
+// const bookEventTickets = async (data: BookingData) => {
+//   const { event_id, attendee_id, tickets_booked } = data;
+
+//   const client = await pool.connect();
+
+//   try {
+//     await client.query("BEGIN");
+
+    
+//     const eventResult = await client.query(
+//       `SELECT id, title, date, location,
+//               price, available_seats
+//        FROM events
+//        WHERE id = $1
+//        FOR UPDATE`,
+//       [event_id]
+//     );
+
+  
+//     if (eventResult.rows.length === 0) {
+//       await client.query("ROLLBACK");
+//       return { status: "not_found" as const };
+//     }
+
+//     const event = eventResult.rows[0];
+
+
+//     if (new Date(event.date).getTime() <= Date.now()) {
+//       await client.query("ROLLBACK");
+//       return { status: "event_passed" as const };
+//     }
+
+  
+//     if (Number(event.available_seats) < tickets_booked) {
+//       await client.query("ROLLBACK");
+//       return { status: "insufficient_seats" as const };
+//     }
+
+   
+//   const ticketPrice = Number(event.price);
+
+// if (!Number.isFinite(ticketPrice) || ticketPrice < 0) {
+//   throw new Error("Invalid event price");
+// }
+
+// const total_price = (ticketPrice * tickets_booked).toFixed(2);
+  
+//     const bookingResult = await client.query(
+//       `INSERT INTO bookings
+//        (event_id, attendee_id, tickets_booked, total_price, status)
+//        VALUES ($1, $2, $3, $4, $5)
+//        RETURNING id, tickets_booked, total_price, status, created_at`,
+//       [
+//         event_id,
+//         attendee_id,
+//         tickets_booked,
+//         total_price,
+//         "confirmed",
+//       ]
+//     );
+
+  
+//     await client.query(
+//       `UPDATE events
+//        SET available_seats = available_seats - $1
+//        WHERE id = $2`,
+//       [tickets_booked, event_id]
+//     );
+
+
+//     await client.query("COMMIT");
+
+//     const booking = bookingResult.rows[0];
+
+//     return {
+//       status: "success" as const,
+//       booking: {
+//         id: booking.id,
+//         event: {
+//           id: event.id,
+//           title: event.title,
+//           date: event.date,
+//           location: event.location,
+//         },
+//         tickets_booked: booking.tickets_booked,
+//         total_price: booking.total_price,
+//         status: booking.status,
+//         created_at: booking.created_at,
+//       },
+//     };
+
+//   } catch (error) {
+//     await client.query("ROLLBACK");
+//     throw error;
+
+//   } finally {
+//     client.release();
+//   }
+// };
+
+
 const bookEventTickets = async (data: BookingData) => {
   const { event_id, attendee_id, tickets_booked } = data;
 
@@ -12,17 +113,14 @@ const bookEventTickets = async (data: BookingData) => {
   try {
     await client.query("BEGIN");
 
-    
     const eventResult = await client.query(
-      `SELECT id, title, date, location,
-              price, available_seats
+      `SELECT id, date, price, available_seats
        FROM events
        WHERE id = $1
        FOR UPDATE`,
       [event_id]
     );
 
-  
     if (eventResult.rows.length === 0) {
       await client.query("ROLLBACK");
       return { status: "not_found" as const };
@@ -30,32 +128,31 @@ const bookEventTickets = async (data: BookingData) => {
 
     const event = eventResult.rows[0];
 
-
     if (new Date(event.date).getTime() <= Date.now()) {
       await client.query("ROLLBACK");
       return { status: "event_passed" as const };
     }
 
-  
     if (Number(event.available_seats) < tickets_booked) {
       await client.query("ROLLBACK");
       return { status: "insufficient_seats" as const };
     }
 
-   
-  const ticketPrice = Number(event.price);
+    const ticketPrice = Number(event.price);
 
-if (!Number.isFinite(ticketPrice) || ticketPrice < 0) {
-  throw new Error("Invalid event price");
-}
+    if (!Number.isFinite(ticketPrice) || ticketPrice < 0) {
+      throw new Error("Invalid event price");
+    }
 
-const total_price = (ticketPrice * tickets_booked).toFixed(2);
-  
+    const total_price = (ticketPrice * tickets_booked).toFixed(2);
+
     const bookingResult = await client.query(
       `INSERT INTO bookings
        (event_id, attendee_id, tickets_booked, total_price, status)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, tickets_booked, total_price, status, created_at`,
+       RETURNING id, event_id, attendee_id,
+                 tickets_booked, total_price,
+                 status, created_at, updated_at`,
       [
         event_id,
         attendee_id,
@@ -65,7 +162,6 @@ const total_price = (ticketPrice * tickets_booked).toFixed(2);
       ]
     );
 
-  
     await client.query(
       `UPDATE events
        SET available_seats = available_seats - $1
@@ -73,26 +169,13 @@ const total_price = (ticketPrice * tickets_booked).toFixed(2);
       [tickets_booked, event_id]
     );
 
-
     await client.query("COMMIT");
 
     const booking = bookingResult.rows[0];
 
     return {
       status: "success" as const,
-      booking: {
-        id: booking.id,
-        event: {
-          id: event.id,
-          title: event.title,
-          date: event.date,
-          location: event.location,
-        },
-        tickets_booked: booking.tickets_booked,
-        total_price: booking.total_price,
-        status: booking.status,
-        created_at: booking.created_at,
-      },
+      booking,
     };
 
   } catch (error) {
@@ -103,7 +186,6 @@ const total_price = (ticketPrice * tickets_booked).toFixed(2);
     client.release();
   }
 };
-
 
 const cancelBooking = async (
   bookingId: number,

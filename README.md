@@ -67,13 +67,9 @@ The backend follows a modular, layered architecture to maintain clean, scalable,
 
 **Backend API Base URL:**
 
-`https://YOUR-DEPLOYED-BACKEND-URL`
+`https://event-hive-ghjc.vercel.app/`
 
-**API Base Path:**
 
-`https://YOUR-DEPLOYED-BACKEND-URL/api/v1`
-
-> Replace the placeholder with your actual deployed backend URL.
 
 ## 5. Installation & Setup Instructions
 
@@ -89,7 +85,7 @@ Make sure you have installed:
 ### Step 1: Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone `https://github.com/BiporshiChakma/EventHive`
 ```
 
 ### Step 2: Navigate to the project directory
@@ -104,18 +100,9 @@ cd EventHive
 npm install
 ```
 
-### Step 4: Configure environment variables
 
-Create a `.env` file in the root directory.
 
-```env
-PORT=5000
-DATABASE_URL=your_postgresql_connection_string
-JWT_SECRET=your_secure_jwt_secret
-JWT_EXPIRES_IN=7d
-```
-
-### Step 5: Set up the database
+### Step 4: Set up the database
 
 Create a PostgreSQL database and configure the database connection using `DATABASE_URL`.
 
@@ -125,58 +112,25 @@ Run your database schema or SQL initialization scripts to create the required ta
 - events
 - bookings
 
-### Step 6: Run the development server
+### Step 5: Run the development server
 
 ```bash
 npm run dev
 ```
 
-### Step 7: Build the project
+### Step 6: Build the project
 
 ```bash
 npm run build
 ```
 
-### Step 8: Run the production server
 
-```bash
-npm start
-```
-
-> Make sure the scripts in `package.json` match these commands.
-
-## 6. Environment Variables (`.env.example`)
-
-Create a `.env.example` file in the project root:
-
-```env
-PORT=5000
-
-DATABASE_URL=postgresql://username:password@host:5432/database_name
-
-JWT_SECRET=your_jwt_secret
-JWT_EXPIRES_IN=7d
-```
-
-**Environment variable descriptions:**
-
-| Variable | Description |
-|---|---|
-| PORT | Server port number |
-| DATABASE_URL | PostgreSQL connection string |
-| JWT_SECRET | Secret key used to sign and verify JWT tokens |
-| JWT_EXPIRES_IN | JWT expiration duration |
-
-**Security Note:** Never commit your actual `.env` file or expose database credentials and JWT secrets in a public repository.
-
----
-
-# 7. API Documentation
+# 6. API Documentation
 
 ## Base URL
 
 ```text
-/api/v1
+`https://event-hive-ghjc.vercel.app/`
 ```
 
 ### Authentication Header
@@ -208,7 +162,7 @@ Authorization: <JWT_TOKEN>
 
 ### 1. User Registration
 
-**Endpoint:** `POST /api/v1/auth/signup`
+**Endpoint:** `POST https://event-hive-ghjc.vercel.app/api/v1/auth/signup`
 
 **Access:** Public
 
@@ -248,7 +202,7 @@ Authorization: <JWT_TOKEN>
 
 ### 2. User Login
 
-**Endpoint:** `POST /api/v1/auth/login`
+**Endpoint:** `POST https://event-hive-ghjc.vercel.app/api/v1/auth/login`
 
 **Access:** Public
 
@@ -302,7 +256,7 @@ User account management is handled through the Authentication APIs.
 
 ### 3. Create Event
 
-**Endpoint:** `POST /api/v1/events`
+**Route:** `POST https://event-hive-ghjc.vercel.app/api/v1/events`
 
 **Access:** Protected – Organizer only.
 
@@ -357,7 +311,7 @@ Content-Type: application/json
 
 ### 4. Get All Events
 
-**Endpoint:** `GET /api/v1/events`
+**Route:** `GET https://event-hive-ghjc.vercel.app/api/v1/events`
 
 **Access:** Public.
 
@@ -406,7 +360,7 @@ If no events are found, return an empty array:
 
 ### 5. Get Single Event by ID
 
-**Endpoint:** `GET /api/v1/events/:id`
+**route:** `GET https://event-hive-ghjc.vercel.app/api/v1/events/:id`
 
 **Access:** Public.
 
@@ -450,7 +404,7 @@ GET /api/v1/events/1
 
 ### 6. Update Event
 
-**Endpoint:** `PATCH /api/v1/events/:id`
+**route:** `PATCH https://event-hive-ghjc.vercel.app/api/v1/events/:id`
 
 **Access:** Protected – Only the organizer who created the event.
 
@@ -518,7 +472,7 @@ At least one field is required.
 
 ### 7. Delete Event
 
-**Endpoint:** `DELETE /api/v1/events/:id`
+**route:** `DELETE https://event-hive-ghjc.vercel.app/api/v1/events/:id`
 
 **Access:** Protected – Only the organizer who created the event.
 
@@ -555,7 +509,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 ### 8. Book Event Tickets
 
-**Endpoint:** `POST /api/v1/bookings`
+**route:** `POST https://event-hive-ghjc.vercel.app/api/v1/bookings`
 
 **Access:** Protected – Attendee or Organizer.
 
@@ -611,7 +565,7 @@ Content-Type: application/json
 
 ### 9. Get User Bookings
 
-**Endpoint:** `GET /api/v1/bookings`
+**route:** `GET https://event-hive-ghjc.vercel.app/api/v1/bookings`
 
 **Access:** Protected – Any authenticated user.
 
@@ -662,7 +616,7 @@ If the user has no bookings:
 
 ### 10. Cancel Booking
 
-**Endpoint:** `PATCH /api/v1/bookings/:id/cancel`
+**route:** `PATCH https://event-hive-ghjc.vercel.app/api/v1/bookings/:id/cancel`
 
 **Access:** Protected – The authenticated user who owns the booking.
 
@@ -721,7 +675,7 @@ PATCH /api/v1/bookings/1/cancel
 **Request:**
 
 ```http
-POST /api/v1/auth/signup
+POST https://event-hive-ghjc.vercel.app/api/v1/auth/signup
 Content-Type: application/json
 ```
 
@@ -779,7 +733,7 @@ Content-Type: application/json
 **Request:**
 
 ```http
-POST /api/v1/bookings
+POST https://event-hive-ghjc.vercel.app/api/v1/bookings
 Authorization: Bearer <JWT_TOKEN>
 Content-Type: application/json
 ```
@@ -796,7 +750,7 @@ Content-Type: application/json
 **Request:**
 
 ```http
-GET /api/v1/bookings
+GET https://event-hive-ghjc.vercel.app/api/v1/bookings
 Authorization: Bearer <JWT_TOKEN>
 ```
 
@@ -866,11 +820,11 @@ Assignment Specification: [Apollo Level 2 Web Development – B8A2](https://gith
 
 **EventHive – Event & Ticket Booking Platform**
 
-GitHub Repository: [Add Your GitHub Repository URL]
+GitHub Repository: `https://github.com/BiporshiChakma/EventHive`
 
-Live Backend: [Add Your Deployment URL]
+Live Backend: `https://event-hive-ghjc.vercel.app/`
 
-Interview Video: [Add Your Interview Video URL]
+Interview Video: ``
 
 ---
 

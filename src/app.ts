@@ -1,17 +1,28 @@
 import express, { Request, Response, NextFunction } from "express";
+import { initDB } from "./config/db.js";
 import { authRoute } from "./modules/auth/auth.route.js";
 import { eventRoute } from "./modules/event/event.route.js";
 import { bookingRouter } from "./modules/booking/booking.router.js";
 
 const app = express();
-
 app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "EventHive API is running",
-  });
+
+let dbReady: Promise<void> | null = null;
+
+app.use(async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    dbReady ??= initDB();
+    await dbReady;
+    next();
+  } catch (err) {
+    dbReady = null; 
+    next(err);
+  }
+});
+
+app.get("/", (req: Request, res: Response) => {
+  res.status(200).json({ success: true, message: "EventHive API is running" });
 });
 
 app.use("/api/v1/auth", authRoute);
@@ -20,11 +31,7 @@ app.use("/api/v1/bookings", bookingRouter);
 
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   console.error(err);
-
-  res.status(500).json({
-    success: false,
-    message: err.message || "Internal Server Error",
-  });
+  res.status(500).json({ success: false, message: err.message });
 });
 
 export default app;

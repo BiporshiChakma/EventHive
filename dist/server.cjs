@@ -61,6 +61,9 @@ var pool = new import_pg.Pool({
 var import_jsonwebtoken = __toESM(require("jsonwebtoken"), 1);
 var import_bcryptjs = __toESM(require("bcryptjs"), 1);
 var signup = async (payload) => {
+  const dbUrl = new URL(process.env.DATABASE_URL);
+  console.log("Database host:", dbUrl.hostname);
+  console.log("Database name:", dbUrl.pathname);
   const { name, email, password, role } = payload;
   const existingUser = await pool.query(
     "SELECT id FROM users WHERE email = $1",
@@ -223,7 +226,7 @@ var authController = {
 // src/modules/auth/auth.route.ts
 var router = (0, import_express.Router)();
 router.post("/signup", authController.signup);
-router.get("/login", authController.login);
+router.post("/login", authController.login);
 var authRoute = router;
 
 // src/modules/event/event.route.ts
@@ -1196,15 +1199,13 @@ var bookingRouter = router3;
 // src/app.ts
 var app = (0, import_express4.default)();
 app.use(import_express4.default.json());
-app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "EventHive API is running"
-  });
-});
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute);
 app.use("/api/v1/bookings", bookingRouter);
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ success: false, message: err.message });
+});
 var app_default = app;
 
 // src/server.ts

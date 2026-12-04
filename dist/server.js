@@ -38,6 +38,9 @@ var pool = new Pool({
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 var signup = async (payload) => {
+  const dbUrl = new URL(process.env.DATABASE_URL);
+  console.log("Database host:", dbUrl.hostname);
+  console.log("Database name:", dbUrl.pathname);
   const { name, email, password, role } = payload;
   const existingUser = await pool.query(
     "SELECT id FROM users WHERE email = $1",
@@ -200,7 +203,7 @@ var authController = {
 // src/modules/auth/auth.route.ts
 var router = Router();
 router.post("/signup", authController.signup);
-router.get("/login", authController.login);
+router.post("/login", authController.login);
 var authRoute = router;
 
 // src/modules/event/event.route.ts
@@ -1173,15 +1176,13 @@ var bookingRouter = router3;
 // src/app.ts
 var app = express();
 app.use(express.json());
-app.get("/", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "EventHive API is running"
-  });
-});
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute);
 app.use("/api/v1/bookings", bookingRouter);
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ success: false, message: err.message });
+});
 var app_default = app;
 
 // src/server.ts
